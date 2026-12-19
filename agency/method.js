@@ -245,7 +245,8 @@
     // Wyckoff context (study of 2026-10-29): inside a sideways structure of the higher chart (ctxBars candles within
     // ctxAtr ATR), a buy needs the range to come after a fall (accumulation) and a sell after a rise (distribution),
     // the move into it larger than ctxMove times the range height; a range with no such move is "no interest": no trade
-    wyckoffContext: false, ctxBars: 48, ctxAtr: 6, ctxMove: 1, ctxLook: 48
+    wyckoffContext: false, ctxBars: 48, ctxAtr: 6, ctxMove: 1, ctxLook: 48,
+    stopAtrMin: 0, stopHtfAtrMin: 0   // 0: the stop stays at the structure (the POI); > 0: a wider stop by volatility, same money risk
   };
 
   // a sideways structure (trading range) on the last n candles of a chart ending at q: narrow and going nowhere
@@ -323,7 +324,11 @@
       var ob = null;
       for (var k = PL.i; k >= PH.i && ob === null; k--) if (b[k].c < b[k].o) ob = k;
       var zoneHi = ob !== null ? Math.max(b[ob].o, b[PL.i].c) : b[PL.i].h;
-      var stop = (o.stopAt === "sweep" ? ext : PL.p) - o.stopBufferPoi * a[j], plan = zoneHi - stop;
+      var stop = (o.stopAt === "sweep" ? ext : PL.p) - o.stopBufferPoi * a[j];
+      // volatility stop: never closer to the entry than stopAtrMin ATR of the trigger chart (or stopHtfAtrMin of the higher chart)
+      if (o.stopAtrMin > 0) stop = Math.min(stop, zoneHi - o.stopAtrMin * a[j]);
+      if (o.stopHtfAtrMin > 0) stop = Math.min(stop, zoneHi - o.stopHtfAtrMin * hA);
+      var plan = zoneHi - stop;
       if (!(plan > 0) || plan < o.minRiskAtr * a[j] || plan > o.maxRiskAtr * a[j]) return null;
       if (2 * o.fee * Math.abs(zoneHi) > o.maxFeeR * plan) return null;
       for (k = j + 1; k < b.length && k <= j + o.entryLife; k++) {

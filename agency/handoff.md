@@ -221,3 +221,7 @@ negativo). Fica a regra atual.
 4. Ajustar a frequencia da tarefa agendada se o custo pesar (4h ou 6h).
 
 Nada aqui e recomendacao de investimento; tudo opera em papel ou demo.
+
+## Teste do stop pela volatilidade (2026-12-19)
+
+`agency/lab-atr.js` comparou o stop na estrutura (atual) com stops mais largos pelo ATR (mesmo risco de US$ 50, posição menor), em um ano das 9 criptos, sem limite diário. Nenhuma variante melhorou: atual 525 operações, 28,2% de acerto, -0,034R; a menos ruim (stop >= 3 ATR de 5m) deu -0,022R com metades instáveis (-0,14R e +0,10R) e queda máxima de US$ 5.255 contra US$ 2.280. Resultado em `agency/lab-atr.json`. As opções `stopAtrMin`/`stopHtfAtrMin` existem em `method.js`, valem 0 e o robô não usa.
